@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Sentiment & Emotion Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 1200px; margin: auto; }
+        .header { text-align: center; padding: 20px 0; border-bottom: 2px solid #ccc; margin-bottom: 20px; }
+        .kpi-cards { display: flex; justify-content: space-around; margin-bottom: 30px; }
+        .card { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; flex: 1; margin: 0 10px; }
+        .card h3 { color: #333; }
+        .card .value { font-size: 2em; font-weight: bold; }
+        .chart-row { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .chart-box { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex: 1; margin: 0 10px; text-align: center; }
+        .word-cloud-container { flex: 1; }
+        .word-cloud-container img { max-width: 100%; height: auto; }
+        /* Style for the new button link */
+        .predict-link { display: inline-block; margin-top: 15px; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; transition: background-color 0.3s; }
+        .predict-link:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Customer Sentiment & Emotion Analysis Dashboard</h1>
+            <p>Market Analytics from Product Reviews/Tweets</p>
+        </div>
+
+        <h2>Sentiment Summary (KPIs)</h2>
+        <div class="kpi-cards">
+            <div class="card" style="border-left: 5px solid #28a745;">
+                <h3>Positive Sentiment</h3>
+                <p class="value" style="color: #28a745;">{{ summary['Positive'] }}%</p>
+            </div>
+            <div class="card" style="border-left: 5px solid #ffc107;">
+                <h3>Neutral Sentiment</h3>
+                <p class="value" style="color: #ffc107;">{{ summary['Neutral'] }}%</p>
+            </div>
+            <div class="card" style="border-left: 5px solid #dc3545;">
+                <h3>Negative Sentiment</h3>
+                <p class="value" style="color: #dc3545;">{{ summary['Negative'] }}%</p>
+            </div>
+        </div>
+
+        <div class="chart-row">
+            <div class="chart-box word-cloud-container">
+                <h2>✅ Positive Trends (Word Cloud)</h2>
+                {% if positive_wc %}
+                    <img src="data:image/png;base64,{{ positive_wc }}" alt="Positive Word Cloud">
+                {% else %}
+                    <p>No positive reviews to display.</p>
+                {% endif %}
+            </div>
+
+            <div class="chart-box word-cloud-container">
+                <h2>❌ Pain Points (Negative Word Cloud)</h2>
+                {% if negative_wc %}
+                    <img src="data:image/png;base64,{{ negative_wc }}" alt="Negative Word Cloud">
+                {% else %}
+                    <p>No negative reviews to display.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="chart-row">
+             <div class="chart-box" style="flex: 2;">
+                <h2>Emotion Distribution</h2>
+                   <img src="data:image/png;base64,{{ emotion_chart }}" alt="Emotion Distribution Chart">
+                   <p>*(Using Mock Emotion Detection - requires dedicated model for full accuracy)*</p>
+            </div>
+            <div class="chart-box" style="flex: 1;">
+                <h2>Real-Time Prediction Demo</h2>
+                <p><strong>Review:</strong> "{{ sample_review }}"</p>
+                <p><strong>Predicted Sentiment:</strong> <span style="font-size: 1.5em; font-weight: bold;">{{ sample_sentiment }}</span></p>
+                
+                <a href="{{ url_for('predict') }}" class="predict-link">Try Live Comment Prediction!</a>
+                </div>
+        </div>
+        
+        <h2>Sample Raw Data</h2>
+        <table style="width: 100%; border-collapse: collapse; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <thead>
+                <tr style="background-color: #eee;">
+                    <th style="padding: 10px; border: 1px solid #ddd; text-align: left;">Review</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Sentiment (Trained)</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Emotion (Mock)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in review_data %}
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: left;">{{ review.review }}</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">{{ review.sentiment }}</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">{{ review.emotion }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</body>
+</html>

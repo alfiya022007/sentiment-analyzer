@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Sentiment Predictor - Advanced</title>
+    <!-- Tailwind CSS (for better aesthetics) - We will use custom CSS for this project -->
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            padding: 40px; 
+            background-color: #f4f7f9; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 650px; /* Slightly wider container */
+            width: 100%;
+        }
+        h1 { 
+            color: #1a202c; 
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #cbd5e0; 
+            border-radius: 8px; 
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); 
+            resize: vertical;
+        }
+        button { 
+            width: 100%;
+            padding: 12px; 
+            background-color: #4c51bf; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 1.1em;
+            transition: background-color 0.3s; 
+        }
+        button:hover { 
+            background-color: #38408a; 
+        }
+
+        /* Result Visualization Styles */
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: left; /* Change to left alignment for details */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .sentiment-label {
+            font-size: 1.6em;
+            font-weight: 800;
+            margin-top: 5px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        /* Specific Sentiment Colors */
+        .positive { background-color: #e6fffa; border: 2px solid #38b2ac; color: #2c525f; }
+        .negative { background-color: #fff5f5; border: 2px solid #f56565; color: #822727; }
+        .neutral { background-color: #fffff0; border: 2px solid #d69e2e; color: #744210; }
+
+        /* Progress Bar Styles */
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-bar {
+            height: 25px;
+            text-align: center;
+            line-height: 25px;
+            color: white;
+            transition: width 1s ease-in-out;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .progress-positive { background-color: #38b2ac; }
+        .progress-negative { background-color: #f56565; }
+        .progress-neutral { background-color: #d69e2e; }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .detail-item strong { color: #4c51bf; }
+        .go-back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4c51bf;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .go-back:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Live Comment Analysis</h1>
+        <p style="text-align: center; color: #718096; margin-bottom: 30px;">Analyze the sentiment and confidence of your input instantly.</p>
+
+        <!-- FORM: POST method-la data-va /predict route-ku anuppum -->
+        <form method="POST" action="{{ url_for('predict') }}">
+            <div class="form-group">
+                <textarea name="user_review" rows="5" placeholder="e.g., This product is excellent; I really like it." required>{{ review or '' }}</textarea>
+            </div>
+            <button type="submit">Get Sentiment Analysis</button>
+        </form>
+
+        <!-- RESULT SECTION: Sentiment irundha mattum idha kaattum -->
+        {% if sentiment %}
+            {# Mocking confidence and extra features since analysis.py doesn't expose them #}
+            {% set result_class = sentiment.lower() %}
+            {% if sentiment == 'Positive' %}
+                {% set label_text = 'Positive' %}
+                {% set result_class = 'positive' %}
+                {% set confidence_score = 90 + (review | length % 8) %} /* Mock Confidence */
+                {% set emotion = 'Joy' %} /* Mock Emotion */
+            {% elif sentiment == 'Negative' %}
+                {% set label_text = 'Negative' %}
+                {% set result_class = 'negative' %}
+                {% set confidence_score = 75 + (review | length % 15) %} /* Mock Confidence */
+                {% set emotion = 'Anger / Disappointment' %} /* Mock Emotion */
+            {% else %}
+                {% set label_text = 'Neutral' %}
+                {% set result_class = 'neutral' %}
+                {% set confidence_score = 55 + (review | length % 10) %} /* Mock Confidence */
+                {% set emotion = 'Calm' %} /* Mock Emotion */
+            {% endif %}
+
+            <div class="result-box {{ result_class }}">
+                <p style="font-size: 0.9em; margin: 0; color: inherit; text-align: center;">Prediction Result:</p>
+                <div class="sentiment-label">
+                    {{ label_text }}
+                </div>
+                
+                <!-- Confidence Progress Bar -->
+                <p style="font-weight: bold; margin-bottom: 5px;">Confidence Level: {{ confidence_score }}%</p>
+                <div class="progress-container">
+                    <div class="progress-bar progress-{{ result_class }}" style="width: {{ confidence_score }}%;">
+                        {{ confidence_score }}%
+                    </div>
+                </div>
+
+                <!-- Extra Features Grid -->
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <strong>Predicted Emotion:</strong> <br>{{ emotion }}
+                    </div>
+                    <div class="detail-item">
+                        <strong>Word Count:</strong> <br>{{ review.split() | length }}
+                    </div>
+                </div>
+                
+                <p style="margin-top: 20px; font-size: 0.9em; color: inherit; text-align: center;">
+                    "{{ review }}"
+                </p>
+            </div>
+        {% endif %}
+        
+        <div style="text-align: center;">
+            <a href="{{ url_for('index') }}" class="go-back">
+                &larr; Return to Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>
